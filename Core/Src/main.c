@@ -67,6 +67,33 @@ int _write(int file, char *ptr, int len)
   }
   return len;
 }
+
+void OLED_Print(const char *text, SSD1306_Font_t font)
+{
+  uint8_t x = 0;
+  uint8_t y = 0;
+  ssd1306_SetCursor(x, y);
+
+  while (*text)
+  {
+    if (*text == '\n' || x + font.width > SSD1306_WIDTH)
+    {
+      x = 0;
+      y += font.height + 2;
+      ssd1306_SetCursor(x, y);
+
+      if (*text == '\n')
+      {
+        text++;
+        continue;
+      }
+    }
+
+    ssd1306_WriteChar(*text, font, White);
+    x += font.width;
+    text++;
+  }
+}
 /* USER CODE END 0 */
 
 /**
@@ -113,8 +140,7 @@ int main(void)
   printf("Done\n");
   ssd1306_Init();
   ssd1306_Fill(Black);
-  ssd1306_SetCursor(10, 20);
-  ssd1306_WriteString("Hello!", Font_11x18, White);
+  OLED_Print("2027 is\nthe\ngreatest!", Font_11x18);
   ssd1306_UpdateScreen();
 
   /* USER CODE END 2 */
