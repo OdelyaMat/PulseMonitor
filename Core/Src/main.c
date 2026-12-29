@@ -32,7 +32,11 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define MAX30102_ADDR          (0x57 << 1)
+#define MAX30102_REG_PART_ID   0xFF
+#define MAX30102_REG_TEMP_INT     0x1F
+#define MAX30102_REG_TEMP_FRAC    0x20
+#define MAX30102_REG_TEMP_CONFIG  0x21
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -138,6 +142,31 @@ int main(void)
   }
 
   printf("Done\n");
+  uint8_t part_id = 0;
+  if (HAL_I2C_Mem_Read(&hi2c1, MAX30102_ADDR, MAX30102_REG_PART_ID,
+                       I2C_MEMADD_SIZE_8BIT, &part_id, 1, 100) == HAL_OK)
+  {
+    printf("MAX30102 Part ID = 0x%02X\n", part_id);
+  }
+  else
+  {
+    printf("Failed to read Part ID\n");
+  }
+
+  uint8_t temp_en = 0x01;
+  HAL_I2C_Mem_Write(&hi2c1, MAX30102_ADDR, MAX30102_REG_TEMP_CONFIG,
+                    I2C_MEMADD_SIZE_8BIT, &temp_en, 1, 100);
+
+  HAL_Delay(50);
+
+  int8_t temp_int = 0;
+  uint8_t temp_frac = 0;
+  HAL_I2C_Mem_Read(&hi2c1, MAX30102_ADDR, MAX30102_REG_TEMP_INT,
+                   I2C_MEMADD_SIZE_8BIT, (uint8_t *)&temp_int, 1, 100);
+  HAL_I2C_Mem_Read(&hi2c1, MAX30102_ADDR, MAX30102_REG_TEMP_FRAC,
+                   I2C_MEMADD_SIZE_8BIT, &temp_frac, 1, 100);
+
+  printf("Die temp = %d.%04d C\n", temp_int, (temp_frac & 0x0F) * 625);
   ssd1306_Init();
   ssd1306_Fill(Black);
   OLED_Print("2027 is\nthe\ngreatest!", Font_11x18);
